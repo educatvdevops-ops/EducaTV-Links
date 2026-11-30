@@ -16,8 +16,6 @@
    13. Natal (fundo, neve, luzinhas)
    14. Natal: camadas decorativas
    15. Galeria da Duda
-   16. Slide com duas fotos (homenagem)
-   17. Natal reforçado (neve acumulada, detalhes)
    ========================================================== */
 
 /* ---------- 1. Variáveis e tema ---------- */
@@ -422,39 +420,3 @@ body.natal .view { padding-top: clamp(2.4rem, 4vw, 3rem); }
   .gal-lightbox-img { max-height: 70vh; }
   .gal-fechar { top: .6rem; right: .6rem; width: 42px; height: 42px; font-size: 1.7rem; }
 }
-
-/* ---------- 16. Slide com duas fotos (homenagem) ---------- */
-.slide.com-fotos { flex-direction: row; align-items: center; justify-content: space-between; gap: clamp(1rem, 3vw, 2.4rem); padding-top: 1.2rem; padding-bottom: 3rem; }
-.slide.com-fotos .slide-txt { flex: 1 1 0; }
-.slide.com-fotos h2 { font-size: clamp(1.4rem, 3vw, 2.3rem); max-width: 20ch; }
-.slide.com-fotos p { -webkit-line-clamp: 7; max-width: 50ch; font-size: 1rem; }
-.fotos-par { flex: none; display: flex; gap: .8rem; align-items: center; position: relative; z-index: 1; }
-.fotos-par img { height: calc(var(--slide-h) - 5rem); width: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; border: 3px solid #fff; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
-.fotos-par .foto-1 { transform: rotate(-2.5deg); }
-.fotos-par .foto-2 { transform: rotate(2deg) translateY(10px); }
-@media (max-width: 760px) {
-  .slide.com-fotos { flex-direction: column; text-align: center; padding: 1.2rem 1rem 3.8rem; }
-  .slide.com-fotos .slide-txt { align-items: center; }
-  .fotos-par { order: -1; }
-  .fotos-par img { height: min(46vw, 230px); }
-}
-
-/* ---------- 17. Natal reforçado ---------- */
-.neve-chao { position: fixed; left: 0; right: 0; bottom: 0; height: 34px; z-index: 31; pointer-events: none;
-  background:
-    radial-gradient(64px 26px at 64px 100%, #fff 96%, transparent 100%) 0 100% / 128px 34px repeat-x,
-    radial-gradient(44px 18px at 20px 100%, #e8f1ff 96%, transparent 100%) 0 100% / 88px 34px repeat-x;
-  filter: drop-shadow(0 -2px 6px rgba(160,200,255,.45)); }
-body.natal .car, body.natal .wf-card, body.natal .lk-group, body.natal .agenda { position: relative; }
-body.natal .car::before, body.natal .wf-card::before, body.natal .lk-group::before {
-  content: ""; position: absolute; left: 22px; right: 22px; top: -8px; height: 15px; z-index: 3; pointer-events: none;
-  background: radial-gradient(circle 9px at 13px 9px, #fff 98%, transparent) 0 0 / 26px 15px repeat-x,
-              linear-gradient(#fff, #fff) 0 6px / 100% 9px no-repeat;
-  border-radius: 10px; filter: drop-shadow(0 2px 3px rgba(0,20,80,.35)); }
-body.natal .car::before { left: 34px; right: 34px; }
-body.natal .top { border-bottom: 3px solid #d62839; }
-body.natal .chip { color: #fff; background: rgba(214,40,57,.55); }
-body.natal .chip::before { background: #ffd54a; }
-body.natal .h2 b { color: #ff8a8a; }
-body.natal .nav a[aria-current="page"]::after { background: #ff4d4d; }
-body.natal .luzes i { width: 11px; height: 16px; box-shadow: 0 0 14px 4px var(--c); }
