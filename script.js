@@ -40,6 +40,7 @@ var MUSICA_VOLUME = .12;
 
 /* Fotos de um destaque: coloque os nomes separados por | no campo "fotos" */
 var EXEMPLOS = [
+  { data: '2026-12-02', categoria: 'EducaTV', titulo: 'Calendário Geral de Dezembro: formações, reuniões e prazos da equipe', texto: '', detalhe: '', link: 'calendario-dezembro.png', rotulo: 'Ver calendário completo', imagem: '', poster: 'calendario-dezembro.png', carrossel: 'sim' },
   { data: '2026-11-30', categoria: 'EducaTV', titulo: 'Francis Roberta de Jesus: batalha, poesia e conquista',
     texto: 'Quem convive com a Fran sabe: ela batalha todos os dias, com fé, poesia e muito amor pelo que faz. O Grupo Força da Raça reconheceu essa trajetória com troféu e medalha. Parabéns, Fran: o orgulho é de toda a EducaTV!',
     detalhe: '“Agradecer é muito pouco, mas neste pouco cabem muitas profundezas.” Fran',
@@ -51,7 +52,6 @@ var EXEMPLOS = [
     link: 'https://campinas.sp.gov.br/noticias/estudantes-da-emefei-eja-dr-joao-alves-dos-santos-visitam-educatv-campinas-155715',
     rotulo: 'Ler matéria', imagem: 'visita-escola.jpg', carrossel: 'sim' },
   { data: '2026-11-17', categoria: 'EducaTV', titulo: 'Feliz Natal! Boas Festas 2026', texto: '', detalhe: '', link: 'natal-2026.jpg', rotulo: 'Ver imagem', imagem: '', arte: 'natal-2026.jpg', carrossel: 'sim' },
-  { data: '2026-11-17', categoria: 'EducaTV', titulo: 'Calendário Geral: formações e reuniões da equipe', texto: '', detalhe: '', link: 'calendario-festivo.jpg', rotulo: 'Ver calendário completo', imagem: '', poster: 'calendario-festivo.jpg', carrossel: 'sim' },
   { data: '2026-11-16', categoria: 'EducaTV', titulo: 'Aniversário da EducaTV', texto: 'Confira no Instagram da EducaTV Campinas.', detalhe: '', link: 'https://www.instagram.com/reel/DfvxDEKuC5L/', rotulo: 'Ver no Instagram', imagem: '', carrossel: 'sim' },
   { data: '', categoria: 'Prefeitura', titulo: 'Projeto audiovisual da EducaTV resgata memória do antigo Ateneu e debate educação patrimonial em Campinas', texto: 'Matéria da Prefeitura de Campinas sobre o projeto audiovisual da EducaTV.', detalhe: 'Portal da Prefeitura de Campinas', link: 'https://campinas.sp.gov.br/noticias/153511', rotulo: 'Ler matéria', imagem: '', carrossel: 'sim' },
   { data: '', categoria: 'Educação', titulo: 'Práticas Restaurativas e Cultura de Paz: evento especial da SME Campinas', texto: 'Assista à transmissão do evento especial no canal da SME Campinas.', detalhe: 'YouTube · SME Campinas', link: 'https://www.youtube.com/live/IsbnOa2nDaY', rotulo: 'Assistir no YouTube', imagem: '', carrossel: 'sim' }
