@@ -40,7 +40,7 @@ var MUSICA_VOLUME = .12;
 
 /* Fotos de um destaque: coloque os nomes separados por | no campo "fotos" */
 var EXEMPLOS = [
-  { data: '2026-12-02', categoria: 'EducaTV', titulo: 'Calendário Geral de Dezembro: formações, reuniões e prazos da equipe', texto: '', detalhe: '', link: 'calendario-dezembro.png', rotulo: 'Ver calendário completo', imagem: '', poster: 'calendario-dezembro.png', carrossel: 'sim' },
+  { data: '2026-12-02', categoria: 'EducaTV', titulo: 'Calendário Geral de Dezembro: formações, reuniões e prazos da equipe', texto: '', detalhe: '', link: 'calendario-dezembro.jpg', rotulo: 'Ver calendário completo', imagem: '', poster: 'calendario-dezembro.jpg', carrossel: 'sim' },
   { data: '2026-11-30', categoria: 'EducaTV', titulo: 'Francis Roberta de Jesus: batalha, poesia e conquista',
     texto: 'Quem convive com a Fran sabe: ela batalha todos os dias, com fé, poesia e muito amor pelo que faz. O Grupo Força da Raça reconheceu essa trajetória com troféu e medalha. Parabéns, Fran: o orgulho é de toda a EducaTV!',
     detalhe: '“Agradecer é muito pouco, mas neste pouco cabem muitas profundezas.” Fran',
