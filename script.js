@@ -17,7 +17,7 @@
 
 /* ---------- 0. CONFIGURAÇÃO ---------- */
 var PLANILHA_CSV = '';
-var MAX_CARROSSEL = 7;
+var MAX_CARROSSEL = 8;
 var INTERVALO_MS = 7000;
 
 var CALENDARIOS = [
@@ -40,12 +40,16 @@ var MUSICA_VOLUME = .12;
 
 /* Fotos de um destaque: coloque os nomes separados por | no campo "fotos" */
 var EXEMPLOS = [
+  { data: '2026-12-10', categoria: 'EducaTV', titulo: 'EducaTV é premiada no 26º Prêmio FEAC de Jornalismo',
+    texto: 'Wesley Tadeu, da EducaTV Campinas, venceu na categoria Fotojornalismo. O tema de 2026 foi “Violência de Gênero: Convivência em Risco, Futuro em Jogo”. Parabéns!',
+    detalhe: '', link: 'https://www.instagram.com/p/Dgyf_0JgPJQ/', rotulo: 'Ver no Instagram', imagem: '',
+    fotos: 'premio-feac-2026.jpg', alts: 'Foto em frente ao painel do Prêmio Fundação FEAC de Jornalismo', carrossel: 'sim' },
   { data: '2026-12-02', categoria: 'EducaTV', titulo: 'Calendário Geral de Dezembro: formações, reuniões e prazos da equipe', texto: '', detalhe: '', link: 'calendario-dezembro.png', rotulo: 'Ver calendário completo', imagem: '', poster: 'calendario-dezembro.png', carrossel: 'sim' },
   { data: '2026-11-30', categoria: 'EducaTV', titulo: 'Francis Roberta de Jesus: batalha, poesia e conquista',
     texto: 'Quem convive com a Fran sabe: ela batalha todos os dias, com fé, poesia e muito amor pelo que faz. O Grupo Força da Raça reconheceu essa trajetória com troféu e medalha. Parabéns, Fran: o orgulho é de toda a EducaTV!',
     detalhe: '“Agradecer é muito pouco, mas neste pouco cabem muitas profundezas.” Fran',
     link: 'https://www.instagram.com/p/DgSG9d-JX_M/', rotulo: 'Ver no Instagram', imagem: '',
-    fotos: 'francis-premio.jpg|francis-equipe.jpg', carrossel: 'sim' },
+    fotos: 'francis-premio.jpg|francis-equipe.jpg', alts: 'Troféu e medalha do Grupo Força da Raça, em nome de Francis Roberta de Jesus|Francis com o troféu, ao lado de colegas', carrossel: 'sim' },
   { data: '2026-11-27', categoria: 'EducaTV', titulo: 'Estudantes da EMEFEI/EJA Dr. João Alves dos Santos visitam a EducaTV Campinas',
     texto: 'Na sexta-feira (27/11), estudantes da EMEFEI/EJA Dr. João Alves dos Santos conheceram os bastidores e a rotina de produção da EducaTV. Foi um dia de muita curiosidade e troca!',
     detalhe: 'Portal da Prefeitura de Campinas',
@@ -216,6 +220,7 @@ function normalizar(o) {
     poster: urlImagem(o.poster),
     arte: urlImagem(o.arte),
     fotos: String(o.fotos || '').split('|').map(urlImagem).filter(Boolean),
+    alts: String(o.alts || '').split('|'),
     carrossel: norm((o.carrossel || 'sim').trim()) !== 'nao'
   };
 }
@@ -302,11 +307,11 @@ var Carrossel = (function () {
           var bf = el('a', 'btn', d.rotulo); bf.href = d.link; bf.target = '_blank'; bf.rel = 'noopener noreferrer';
           txt.appendChild(bf);
         }
-        var par = el('div', 'fotos-par');
+        var par = el('div', 'fotos-par' + (d.fotos.length === 1 ? ' uma' : ''));
         d.fotos.forEach(function (u, n) {
           var fi = el('img', 'foto-' + (n + 1));
           fi.src = u;
-          fi.alt = n === 0 ? 'Troféu e medalha do Grupo Força da Raça, em nome de Francis Roberta de Jesus' : 'Francis com o troféu, ao lado de colegas';
+          fi.alt = d.alts[n] || 'Foto do destaque: ' + d.titulo;
           fi.decoding = 'async';
           fi.addEventListener('error', function () { fi.remove(); });
           par.appendChild(fi);
@@ -554,6 +559,7 @@ carregarNovidades().then(function (todas) {
 
   var fundo = document.createElement('div'); fundo.className = 'natal-fundo'; fundo.setAttribute('aria-hidden', 'true');
 
+  ['nf-aurora a1', 'nf-aurora a2', 'nf-lua'].forEach(function (c) { fundo.appendChild(el('span', c)); });
   ['g1', 'g2', 'g3', 'g4'].forEach(function (g) { fundo.appendChild(el('span', 'nf-glow ' + g)); });
 
   var COR_BOKEH = ['rgba(255,60,70,.9)', 'rgba(255,200,90,.85)', 'rgba(255,90,90,.85)', 'rgba(255,255,255,.7)', 'rgba(230,30,60,.9)', 'rgba(110,180,255,.6)'];
@@ -623,35 +629,47 @@ carregarNovidades().then(function (todas) {
   /* chão nevado no rodapé da tela */
   var chao = el('div', 'neve-chao'); chao.setAttribute('aria-hidden', 'true'); body.appendChild(chao);
 
-  var cx = cv.getContext && cv.getContext('2d'), flocos = [], W = 0, H = 0, raf = null, vento = 0;
+  var cx = cv.getContext && cv.getContext('2d'), flocos = [], poeira = [], cadente = null, W = 0, H = 0, raf = null, vento = 0;
+  var mx = -999, my = -999;
+
+  /* os flocos são desenhados uma vez e reaproveitados: mais bonito e mais leve */
+  function criarSprite(tipo) {
+    var s = document.createElement('canvas'); s.width = s.height = 64;
+    var c = s.getContext('2d'); if (!c) return s;
+    c.translate(32, 32);
+    if (tipo === 'cristal') {
+      c.strokeStyle = '#fff'; c.lineWidth = 2.6; c.lineCap = 'round';
+      c.shadowColor = 'rgba(170,215,255,1)'; c.shadowBlur = 6;
+      for (var i = 0; i < 6; i++) {
+        c.rotate(Math.PI / 3);
+        c.beginPath();
+        c.moveTo(0, 0); c.lineTo(0, -27);
+        c.moveTo(0, -12); c.lineTo(-7, -19); c.moveTo(0, -12); c.lineTo(7, -19);
+        c.moveTo(0, -20); c.lineTo(-5, -25); c.moveTo(0, -20); c.lineTo(5, -25);
+        c.stroke();
+      }
+    } else {
+      var cor = tipo === 'ouro' ? '255,214,100' : '255,255,255';
+      var g = c.createRadialGradient(0, 0, 0, 0, 0, 30);
+      g.addColorStop(0, 'rgba(' + cor + ',1)');
+      g.addColorStop(.35, 'rgba(' + cor + ',.85)');
+      g.addColorStop(1, 'rgba(' + cor + ',0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, 30, 0, 6.283); c.fill();
+    }
+    return s;
+  }
+  var BOLA = criarSprite('bola'), CRISTAL = criarSprite('cristal'), OURO = criarSprite('ouro');
 
   function novoFloco(aleat) {
-    var sorte = Math.random();
-    var perto = sorte < .2, meio = !perto && sorte < .5;
-    var f = {
-      x: Math.random() * W,
-      y: aleat ? Math.random() * H : -12,
-      a: Math.random() * 6.28,
-      p: perto,
-      c: false
-    };
+    var sorte = Math.random(), perto = sorte < .18, meio = !perto && sorte < .52;
+    var f = { x: Math.random() * W, y: aleat ? Math.random() * H : -14, a: Math.random() * 6.28, p: perto, c: false, g: 0 };
     if (perto) {
-      f.r = 3 + Math.random() * 2.6;
-      f.v = 1.1 + Math.random() * .9;
-      f.s = .006 + Math.random() * .014;
-      f.o = .55 + Math.random() * .3;
-      f.c = Math.random() < .45;            /* alguns viram cristal */
-      if (f.c) { f.r = 4.5 + Math.random() * 3; f.g = (Math.random() - .5) * .03; }
+      f.r = 4 + Math.random() * 3; f.v = 1.1 + Math.random() * .9; f.s = .006 + Math.random() * .014; f.o = .6 + Math.random() * .3;
+      if (Math.random() < .5) { f.c = true; f.r = 6 + Math.random() * 5; f.g = (Math.random() - .5) * .03; }
     } else if (meio) {
-      f.r = 1.8 + Math.random() * 1.4;
-      f.v = .7 + Math.random() * .6;
-      f.s = .005 + Math.random() * .012;
-      f.o = .4 + Math.random() * .3;
+      f.r = 2.6 + Math.random() * 1.8; f.v = .7 + Math.random() * .6; f.s = .005 + Math.random() * .012; f.o = .5 + Math.random() * .3;
     } else {
-      f.r = .9 + Math.random() * 1.1;
-      f.v = .35 + Math.random() * .45;
-      f.s = .004 + Math.random() * .01;
-      f.o = .25 + Math.random() * .3;
+      f.r = 1.4 + Math.random() * 1.4; f.v = .35 + Math.random() * .45; f.s = .004 + Math.random() * .01; f.o = .3 + Math.random() * .3;
     }
     return f;
   }
@@ -661,42 +679,100 @@ carregarNovidades().then(function (todas) {
     var d = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight;
     cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
-    var n = Math.round(Math.min(W / 9, 140));
+    var n = Math.round(Math.min(W / 7, 190));
     while (flocos.length < n) flocos.push(novoFloco(true));
     flocos.length = n;
+  }
+
+  function brilho(x, y, vx, vy) {
+    if (poeira.length < 90) poeira.push({ x: x, y: y, vx: vx, vy: vy, r: 2 + Math.random() * 4, vida: 1 });
   }
 
   function desenhar(mover) {
     if (!cx) return;
     cx.clearRect(0, 0, W, H);
     vento = Math.sin(Date.now() / 4000) * .6;      /* o vento muda de direção devagar */
-    for (var i = 0; i < flocos.length; i++) {
-      var f = flocos[i];
+    var i, f;
+    for (i = 0; i < flocos.length; i++) {
+      f = flocos[i];
       if (mover) {
         f.y += f.v;
-        f.a += f.s + (f.g || 0);
+        f.a += f.s + f.g;
         f.x += Math.sin(f.a) * .7 + vento * (f.p ? 1.4 : .6);
-        if (f.y > H + 8 || f.x < -14 || f.x > W + 14) { flocos[i] = novoFloco(false); continue; }
+        var dx = f.x - mx, dy = f.y - my, dist = dx * dx + dy * dy;
+        if (dist < 8100 && dist > 1) { dist = Math.sqrt(dist); var forca = (90 - dist) / 90 * 2.4; f.x += dx / dist * forca; f.y += dy / dist * forca; }
+        if (f.y > H + 14 || f.x < -18 || f.x > W + 18) { flocos[i] = novoFloco(false); continue; }
       }
+      cx.globalAlpha = f.o;
       if (f.c) {
-        cx.save();
-        cx.translate(f.x, f.y); cx.rotate(f.a);
-        cx.strokeStyle = 'rgba(255,255,255,' + f.o + ')';
-        cx.lineWidth = 1.2; cx.lineCap = 'round';
-        cx.shadowColor = 'rgba(190,225,255,.95)'; cx.shadowBlur = 8;
-        for (var k = 0; k < 3; k++) {
-          cx.rotate(Math.PI / 3);
-          cx.beginPath(); cx.moveTo(-f.r, 0); cx.lineTo(f.r, 0); cx.stroke();
-        }
+        cx.save(); cx.translate(f.x, f.y); cx.rotate(f.a);
+        cx.drawImage(CRISTAL, -f.r, -f.r, f.r * 2, f.r * 2);
         cx.restore();
-      } else {
-        cx.beginPath();
-        cx.fillStyle = 'rgba(255,255,255,' + f.o + ')';
-        if (f.p) { cx.shadowColor = 'rgba(255,255,255,.9)'; cx.shadowBlur = 8; } else cx.shadowBlur = 0;
-        cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+      } else cx.drawImage(BOLA, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+    }
+
+    if (mover) {
+      /* estrela cadente de vez em quando */
+      if (!cadente && Math.random() < .004) cadente = { x: Math.random() * W * .7, y: 90 + Math.random() * H * .25, vida: 1 };
+      if (cadente) {
+        cadente.x += 9; cadente.y += 3.2; cadente.vida -= .018;
+        if (cadente.vida <= 0) cadente = null;
+        else {
+          var gr = cx.createLinearGradient(cadente.x - 110, cadente.y - 39, cadente.x, cadente.y);
+          gr.addColorStop(0, 'rgba(255,230,150,0)'); gr.addColorStop(1, 'rgba(255,248,220,.95)');
+          cx.globalAlpha = cadente.vida; cx.strokeStyle = gr; cx.lineWidth = 2; cx.lineCap = 'round';
+          cx.beginPath(); cx.moveTo(cadente.x - 110, cadente.y - 39); cx.lineTo(cadente.x, cadente.y); cx.stroke();
+        }
+      }
+      /* poeira dourada (mouse e trenó) */
+      for (i = poeira.length - 1; i >= 0; i--) {
+        var p = poeira[i];
+        p.x += p.vx; p.y += p.vy; p.vy += .015; p.vida -= .022;
+        if (p.vida <= 0) { poeira.splice(i, 1); continue; }
+        cx.globalAlpha = p.vida;
+        cx.drawImage(OURO, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
       }
     }
-    cx.shadowBlur = 0;
+    cx.globalAlpha = 1;
+  }
+
+  if (!reduzir) {
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY;
+      if (Math.random() < .45) brilho(mx + Math.random() * 10 - 5, my + Math.random() * 10 - 5, Math.random() - .5, Math.random() * .6);
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', function () { mx = my = -999; });
+  }
+
+  /* trenó cruzando o céu */
+  var treno = el('div', 'nf-treno'); treno.setAttribute('aria-hidden', 'true');
+  function rena(x, y, nariz) {
+    return '<g transform="translate(' + x + ' ' + y + ')">' +
+      '<ellipse cx="20" cy="22" rx="15" ry="7.5"/>' +
+      '<path d="M29 20L36 7l7 3-8 15z"/><ellipse cx="43" cy="9" rx="7" ry="4.5" transform="rotate(18 43 9)"/>' +
+      '<path d="M39 6C37-1 33-3 30-3M37 1l-6 1M41 5c1-7 4-10 8-11M43-2l6 1" fill="none" stroke-width="1.8"/>' +
+      '<path d="M28 26l9 8 8-1M24 28l5 10 7 3M13 27l-9 7-1 8M10 24L-1 28l-5 7M6 19l-5-5" fill="none" stroke-width="3"/>' +
+      (nariz ? '<circle cx="50" cy="12" r="3" fill="#ff3b3b" stroke="none"/>' : '') +
+    '</g>';
+  }
+  treno.innerHTML = '<svg viewBox="0 0 300 70" fill="#ffd978" stroke="#ffd978" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" focusable="false">' +
+    '<path d="M70 38Q150 52 262 28" fill="none" stroke-width="1.2" opacity=".8"/>' +
+    '<path d="M8 30q2 22 22 22h32q14 0 16-18l-12 4q-6 6-14 4l-4-8H30q-12 2-22-4z"/>' +
+    '<path d="M4 62h68q12 0 12-12M24 52v10M58 52v10" fill="none" stroke-width="3"/>' +
+    '<circle cx="21" cy="28" r="12"/><circle cx="44" cy="30" r="9"/><circle cx="46" cy="17" r="6.5"/>' +
+    '<path d="M40 14q4-12 18-7l-6 3 1 6z" fill="#ff4d4d"/><circle cx="58" cy="7" r="3" fill="#fff"/>' +
+    '<g stroke-width="2">' + rena(104, 22) + rena(172, 16) + rena(240, 8, true) + '</g></svg>';
+  body.appendChild(treno);
+  var rastro = null;
+  if (!reduzir) {
+    treno.addEventListener('animationstart', function () {
+      clearInterval(rastro);
+      rastro = setInterval(function () {
+        var r = treno.getBoundingClientRect();
+        if (r.right > 0 && r.left < W) brilho(r.left + 6, r.top + r.height * .75, -.6 - Math.random(), Math.random() * .5);
+      }, 70);
+    });
   }
 
   function quadro() { desenhar(true); raf = requestAnimationFrame(quadro); }
@@ -715,6 +791,7 @@ carregarNovidades().then(function (todas) {
       var b = document.createElement('i');
       b.style.left = (i * passo + passo / 2) + 'px';
       b.style.top = (3 + 9 * Math.abs(Math.sin(i * Math.PI / 4))) + 'px';
+      b.style.setProperty('--r', ((i % 2 ? 1 : -1) * 9) + 'deg');
       b.style.setProperty('--c', CORES[i % 4]);
       b.style.animationDelay = ((i % 4) * .45) + 's';
       luzes.appendChild(b);
