@@ -458,3 +458,28 @@ body.natal .chip::before { background: #ffd54a; }
 body.natal .h2 b { color: #ff8a8a; }
 body.natal .nav a[aria-current="page"]::after { background: #ff4d4d; }
 body.natal .luzes i { width: 11px; height: 16px; box-shadow: 0 0 14px 4px var(--c); }
+/* ---------- 16b. Slide com uma foto só ---------- */
+.fotos-par.uma img { aspect-ratio: 1 / 1; height: min(calc(var(--slide-h) - 5rem), 42vw); }
+.fotos-par.uma .foto-1 { transform: rotate(1.5deg); }
+@media (max-width: 760px) { .fotos-par.uma img { height: min(70vw, 300px); } }
+
+/* ---------- 18. Natal especial: aurora, lua, trenó e brilho dourado ---------- */
+.nf-aurora { position: absolute; left: -30%; width: 160%; height: 46vh; border-radius: 50%; filter: blur(46px); mix-blend-mode: screen; will-change: transform; }
+.nf-aurora.a1 { top: -14vh; background: linear-gradient(90deg, transparent 8%, rgba(60,255,170,.30) 32%, rgba(60,190,255,.24) 58%, transparent 86%); animation: nfAurora 17s ease-in-out infinite alternate; }
+.nf-aurora.a2 { top: 4vh; height: 32vh; background: linear-gradient(90deg, transparent 20%, rgba(150,90,255,.24) 46%, rgba(255,70,130,.18) 68%, transparent 90%); animation: nfAurora 23s ease-in-out infinite alternate-reverse; }
+@keyframes nfAurora { from { transform: translateX(-9%) rotate(-7deg) scaleY(.8); } to { transform: translateX(9%) rotate(5deg) scaleY(1.2); } }
+.nf-lua { position: absolute; right: 1.2vw; top: 130px; width: clamp(54px, 6vw, 96px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #fffdf2, #ffe9ad 62%, #f2cd72); box-shadow: 0 0 40px 12px rgba(255,226,150,.35), 0 0 120px 50px rgba(255,226,150,.14); }
+.nf-treno { position: fixed; left: 0; top: 84px; width: clamp(170px, 22vw, 300px); z-index: 32; pointer-events: none; opacity: .95; filter: drop-shadow(0 0 8px rgba(255,210,100,.8)); transform: translateX(-120%); animation: nfTreno 24s linear 2s infinite; }
+.nf-treno svg { width: 100%; height: auto; overflow: visible; }
+@keyframes nfTreno {
+  0% { transform: translate3d(-110%, 40px, 0) rotate(-4deg); }
+  20% { transform: translate3d(50vw, 0, 0) rotate(-2deg); }
+  40%, 100% { transform: translate3d(calc(100vw + 40px), -50px, 0) rotate(-7deg); }
+}
+.luzes i { transform-origin: 50% 0; rotate: var(--r, 0deg); }
+body.natal .car { box-shadow: 0 0 0 2px rgba(255,214,110,.75), 0 0 34px rgba(255,196,80,.38), 0 18px 44px rgba(0,0,0,.45); }
+body.natal .h2 b { background: linear-gradient(100deg, #ffd978 20%, #fff6d5 40%, #ff8a8a 60%, #ffd978 80%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: nfDourado 6s linear infinite; }
+@keyframes nfDourado { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+body.natal .wf-card, body.natal .lk-group { border-color: rgba(255,214,110,.34); }
+@media (max-width: 640px) { .nf-lua { top: 150px; right: 4vw; opacity: .7; } .nf-treno { top: 96px; } }
+@media (prefers-reduced-motion: reduce) { .nf-aurora, body.natal .h2 b { animation: none; } .nf-treno { display: none; } }
