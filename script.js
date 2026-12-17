@@ -4,6 +4,7 @@
    1. Copiar texto
    2. Menu e telas
    2b. Links extras
+   2c. Menu do topo
    3. Busca de links
    4. Novidades: leitura da planilha na nuvem
    5. Carrossel de destaques
@@ -95,11 +96,8 @@ function mostrarTela() {
   var t = telaAtual();
   Array.prototype.forEach.call(views, function (v) { v.classList.toggle('on', v.dataset.view === t); });
   Array.prototype.forEach.call(navLinks, function (a) {
-    if (a.getAttribute('href') === '#' + t) {
-      a.setAttribute('aria-current', 'page');
-      var nav = a.parentNode;
-      nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
-    } else a.removeAttribute('aria-current');
+    if (a.getAttribute('href') === '#' + t) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
   });
   window.scrollTo(0, 0);
 }
@@ -111,6 +109,7 @@ var LINKS_EXTRA = [
   { tela: 'materiais', tipo: 'PDF', nome: 'Catálogo de Produções: Eixo Equidade 2026', texto: 'Temas do eixo Equidade nas produções da EducaTV Campinas.', link: 'https://drive.google.com/file/d/14ZbMjOw6B-t-ONy_PAGfDvCHbtJEZ6x7/view' },
   { tela: 'materiais', tipo: 'PDF', nome: 'Catálogo EducaTV 2022–2025', texto: 'Catálogo com as produções da EducaTV de 2022 a 2025.', link: 'https://drive.google.com/file/d/1Cz7agcU-zxtIIULdTEW-SSJmvCNwM-wm/view' },
   { tela: 'materiais', tipo: 'Vídeo', nome: 'Vinheta EducaTV', texto: 'Abre a pasta Materiais de Edição, onde ficam as vinhetas.', link: 'https://drive.google.com/drive/folders/1NdvghebEC-JgZP_0xF7T-H1a_ByuJe2F' },
+  { tela: 'materiais', tipo: 'Pasta', nome: 'Pasta compartilhada (SharePoint)', texto: 'Pasta da Prefeitura no SharePoint com os arquivos compartilhados da equipe.', link: 'https://prefcampinas-my.sharepoint.com/:f:/g/personal/camila_fernandes_campinas_sp_gov_br/IgDNm5tyDgWPTp2EZIXeynRhAS8Jg1dqC46fhrG-2UQNCg8?e=9X6IDK' },
   { tela: 'materiais', tipo: 'Doc', nome: 'Template Cabeçalho + Rodapé EducaTV', texto: 'Modelo de cabeçalho e rodapé da EducaTV Campinas para os documentos. Faça uma cópia antes de editar.', link: 'https://docs.google.com/document/d/17pg4AMVk-ZfQxdUDGi9rm3dyJySqB0M6XEIAmFrAZ6Q/edit?tab=t.0' }
 ];
 LINKS_EXTRA.forEach(function (x) {
@@ -124,6 +123,62 @@ LINKS_EXTRA.forEach(function (x) {
   a.querySelector('.lk-text').textContent = x.texto || '';
   li.appendChild(a); ul.appendChild(li);
 });
+
+/* ---------- 2c. Menu do topo ---------- */
+(function () {
+  var toggle  = document.getElementById('menu-toggle');
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('menu-overlay');
+  if (!toggle || !sidebar || !overlay) return;
+
+  function abrir() {
+    sidebar.classList.add('open');
+    sidebar.setAttribute('aria-hidden', 'false');
+    overlay.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'Fechar menu');
+  }
+
+  function fecharMenu() {
+    sidebar.classList.remove('open');
+    sidebar.setAttribute('aria-hidden', 'true');
+    overlay.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Abrir menu');
+  }
+
+  toggle.addEventListener('click', function () {
+    if (sidebar.classList.contains('open')) fecharMenu();
+    else abrir();
+  });
+
+  overlay.addEventListener('click', fecharMenu);
+
+  sidebar.addEventListener('click', function (e) {
+    if (e.target.closest('a')) fecharMenu();
+  });
+
+  /* Botão Menu: some ao rolar para baixo e volta ao rolar para cima */
+  var ultimoY = window.pageYOffset, esperando = false;
+  function ajustarBotao() {
+    esperando = false;
+    var y = window.pageYOffset, dif = y - ultimoY;
+    if (y < 80 || sidebar.classList.contains('open')) toggle.classList.remove('oculto');
+    else if (dif > 8) toggle.classList.add('oculto');
+    else if (dif < -8) toggle.classList.remove('oculto');
+    if (Math.abs(dif) > 8 || y < 80) ultimoY = y;
+  }
+  window.addEventListener('scroll', function () {
+    if (!esperando) { esperando = true; requestAnimationFrame(ajustarBotao); }
+  }, { passive: true });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+      fecharMenu();
+      toggle.focus();
+    }
+  });
+})();
 
 /* ---------- 3. Busca de links ---------- */
 var itens = document.querySelectorAll('.lk-list li');
@@ -482,6 +537,7 @@ carregarNovidades().then(function (todas) {
 /* ---------- 7. Calendário ---------- */
 (function () {
   var box = document.getElementById('agenda');
+  if (!box) return;
   if (CALENDARIOS.length) {
     var partes = ['height=700', 'wkst=1', 'hl=pt_BR', 'ctz=America%2FSao_Paulo', 'showTitle=0', 'showPrint=0',
                   'showTz=0', 'showTabs=1', 'showCalendars=1', 'mode=' + CALENDARIO_MODO];
@@ -514,7 +570,8 @@ carregarNovidades().then(function (todas) {
   Array.prototype.forEach.call(document.querySelectorAll('.lk-list li'), function (li) {
     var a = li.querySelector('a');
     if (!a || a.getAttribute('href') === '#') return;
-    var nome = a.querySelector('.lk-name').firstChild.textContent.trim();
+    var nomeEl = a.querySelector('.lk-name');
+    var nome = nomeEl ? nomeEl.firstChild.textContent.trim() : 'link';
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'lk-copy';
     b.title = 'Copiar endereço';
