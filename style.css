@@ -65,7 +65,7 @@ h1, h2, h3 { font-family: var(--head); margin: 0; line-height: 1.12; }
 .menu-toggle {
   position: absolute;
   top: calc(100% + var(--linha-topo, 0px) + 8px);
-  left: max(1.25rem, calc((100% - 1100px) / 2));
+  left: 1rem;
   z-index: 3;
   display: inline-flex; align-items: center; gap: .6rem;
   height: 44px; padding: 0 1.1rem 0 .9rem;
@@ -106,7 +106,7 @@ h1, h2, h3 { font-family: var(--head); margin: 0; line-height: 1.12; }
   display: none;
   position: absolute;
   top: calc(100% + var(--linha-topo, 0px) + 60px);
-  left: max(1.25rem, calc((100% - 1100px) / 2));
+  left: 1rem;
   width: min(250px, 100% - 2.5rem);
   background: #031448;
   border: 1px solid rgba(255,255,255,.16);
@@ -544,3 +544,14 @@ body.natal .h2 b { background: linear-gradient(100deg, #ffd978 20%, #fff6d5 40%,
 body.natal .wf-card, body.natal .lk-group { border-color: rgba(255,214,110,.34); }
 @media (max-width: 640px) { .nf-lua { top: 150px; right: 4vw; opacity: .7; } .nf-treno { top: 96px; } }
 @media (prefers-reduced-motion: reduce) { .nf-aurora, body.natal .h2 b { animation: none; } .nf-treno { display: none; } }
+/* ---------- 19. Menu menor no celular (não encosta no carrossel) ---------- */
+@media (max-width: 640px) {
+  main { padding-top: 22px; }
+  .menu-toggle { top: calc(100% + var(--linha-topo, 0px) + 6px); left: .7rem; height: 34px; gap: .45rem; padding: 0 .8rem 0 .65rem; font-size: .85rem; box-shadow: 0 6px 16px rgba(0,10,50,.5); }
+  .menu-bars { width: 16px; gap: 3px; }
+  .menu-bars span { width: 16px; height: 2px; }
+  .menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+  .sidebar { top: calc(100% + var(--linha-topo, 0px) + 46px); left: .7rem; width: 172px; border-radius: 14px; padding: .3rem; max-height: calc(100vh - 140px); }
+  .sidebar .nav a { padding: .45rem .7rem; font-size: .88rem; border-radius: 10px; }
+}
