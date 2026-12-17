@@ -2,7 +2,7 @@
    EDUCATV CAMPINAS - ESTILOS
    1. Variáveis e tema
    2. Base e utilitários
-   3. Topo, menu e busca
+   3. Topo, menu suspenso e busca
    4. Telas
    5. Blocos da tela inicial
    6. Carrossel
@@ -18,6 +18,7 @@
    15. Galeria da Duda
    16. Slide com duas fotos (homenagem)
    17. Natal reforçado (neve acumulada, detalhes)
+   18. Natal especial: aurora, lua, trenó e brilho dourado
    ========================================================== */
 
 /* ---------- 1. Variáveis e tema ---------- */
@@ -53,35 +54,94 @@ h1, h2, h3 { font-family: var(--head); margin: 0; line-height: 1.12; }
 .skip:focus { left: 1rem; top: .5rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- 3. Topo, menu e busca ---------- */
-.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 40; background: var(--navy); box-shadow: 0 4px 18px rgba(0,10,50,.25); }
-.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; min-height: 78px; }
+/* ---------- 3. Topo, menu suspenso e busca ---------- */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: var(--navy); box-shadow: 0 4px 18px rgba(0,10,50,.25); }
+.top .wrap { display: flex; align-items: center; gap: .8rem; min-height: 78px; }
 .brand { display: flex; align-items: center; gap: .75rem; text-decoration: none; margin-right: auto; }
 .brand .owl { height: 54px; width: auto; }
 .brand .word { height: 40px; width: auto; }
-.nav { display: flex; align-items: center; gap: .2rem; }
-.nav a { color: #dbe8ff; text-decoration: none; font-weight: 700; font-size: .98rem; padding: .5rem .85rem; position: relative; white-space: nowrap; }
-.nav a:hover { color: #fff; }
-.nav a[aria-current="page"] { color: #fff; }
-.nav a[aria-current="page"]::after { content: ""; position: absolute; left: .85rem; right: .85rem; bottom: -6px; height: 3px; border-radius: 3px; background: var(--cyan); }
+
+/* Botão Menu: logo abaixo do cabeçalho (e da linha vermelha), no canto esquerdo */
+.menu-toggle {
+  position: absolute;
+  top: calc(100% + var(--linha-topo, 0px) + 8px);
+  left: max(1.25rem, calc((100% - 1100px) / 2));
+  z-index: 3;
+  display: inline-flex; align-items: center; gap: .6rem;
+  height: 44px; padding: 0 1.1rem 0 .9rem;
+  border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+  background: #0a2a78; color: #fff;
+  font: 800 .98rem/1 var(--body);
+  box-shadow: 0 8px 22px rgba(0,10,50,.5);
+  cursor: pointer; transition: background .15s;
+}
+.menu-toggle:hover { background: #12399a; }
+.menu-toggle { transition: background .15s, opacity .25s, transform .25s; }
+.menu-toggle.oculto { opacity: 0; transform: translateY(-14px); pointer-events: none; }
+.menu-toggle.oculto:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .menu-toggle { transition: background .15s; } }
+.menu-bars { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 20px; }
+.menu-bars span { display: block; width: 20px; height: 2.5px; border-radius: 2px; background: currentColor; transition: transform .25s, opacity .2s; }
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* Busca */
 .search { position: relative; width: min(250px, 100%); }
 .search svg { position: absolute; left: .85rem; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: #9cc0ff; pointer-events: none; }
 .search input { width: 100%; font: inherit; font-size: .95rem; color: #fff; border-radius: 999px; border: 2px solid #2b5bb8; background: rgba(2,26,82,.6); padding: .5rem 1rem .5rem 2.5rem; }
 .search input::placeholder { color: #9cc0ff; }
 .search input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(63,182,255,.25); }
-@media (max-width: 900px) {
-  .top .wrap { padding: .6rem 0 0; }
-  .brand { margin-right: 0; }
-  .search { flex: 1; min-width: 160px; }
-  .nav { order: 3; flex-basis: 100%; overflow-x: auto; padding-bottom: .5rem; scrollbar-width: none; }
-  .nav::-webkit-scrollbar { display: none; }
-  .nav a { padding: .55rem .8rem; }
-  .nav a[aria-current="page"]::after { bottom: 0; left: .8rem; right: .8rem; }
+
+/* Fundo que fecha o menu ao clicar fora */
+.menu-overlay {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(2, 16, 52, .45);
 }
-@media (max-width: 480px) { .brand .owl { height: 46px; } .brand .word { height: 32px; } }
-@media (max-width: 480px) { .nav { justify-content: space-between; gap: 0; } .nav a { padding: .55rem .45rem; font-size: .9rem; } .nav a[aria-current="page"]::after { left: .45rem; right: .45rem; } }
+.menu-overlay[hidden] { display: none !important; }
+
+/* Menu que desce do topo */
+/* Menu suspenso compacto: abre embaixo do botão, abaixo da linha vermelha */
+.sidebar {
+  display: none;
+  position: absolute;
+  top: calc(100% + var(--linha-topo, 0px) + 60px);
+  left: max(1.25rem, calc((100% - 1100px) / 2));
+  width: min(250px, 100% - 2.5rem);
+  background: #031448;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0,10,50,.55);
+  padding: .45rem;
+  max-height: calc(100vh - 170px); overflow-y: auto;
+  transform-origin: 24px 0;
+}
+.sidebar.open { display: block; animation: menuAbre .16s ease-out; }
+@keyframes menuAbre { from { opacity: 0; transform: translateY(-6px) scale(.96); } to { opacity: 1; transform: none; } }
+.sidebar .nav { display: flex; flex-direction: column; gap: .15rem; width: auto; margin: 0; padding: 0; }
+.sidebar .nav a {
+  color: #dbe8ff; text-decoration: none; font-weight: 700; font-size: .98rem;
+  padding: .65rem .9rem; border-radius: 12px; background: transparent; width: 100%;
+  transition: background .15s, color .15s;
+}
+.sidebar .nav a:hover { background: rgba(255,255,255,.12); color: #fff; }
+.sidebar .nav a[aria-current="page"] { background: rgba(63,182,255,.28); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .sidebar.open { animation: none; } }
+
+@media (max-width: 900px) {
+  .top .wrap { padding: .6rem 0; }
+  .brand { margin-right: auto; }
+  .search { flex: 1; min-width: 140px; max-width: 220px; }
+}
+
+@media (max-width: 480px) {
+  .brand .owl { height: 46px; }
+  .brand .word { height: 32px; }
+  .search input { font-size: .9rem; padding: .45rem .8rem .45rem 2.3rem; }
+}
 
 /* ---------- 4. Telas ---------- */
+main { padding-top: 14px; }
 .view { display: none; padding: clamp(1.4rem, 3.5vw, 2.4rem) 0 clamp(2.5rem, 6vw, 4rem); }
 .view.on { display: block; }
 body.buscando .view.lk-view { display: block; padding-bottom: 0; }
@@ -439,6 +499,11 @@ body.natal .view { padding-top: clamp(2.4rem, 4vw, 3rem); }
   .fotos-par img { height: min(46vw, 230px); }
 }
 
+/* ---------- 16b. Slide com uma foto só ---------- */
+.fotos-par.uma img { aspect-ratio: 1 / 1; height: min(calc(var(--slide-h) - 5rem), 42vw); }
+.fotos-par.uma .foto-1 { transform: rotate(1.5deg); }
+@media (max-width: 760px) { .fotos-par.uma img { height: min(70vw, 300px); } }
+
 /* ---------- 17. Natal reforçado ---------- */
 .neve-chao { position: fixed; left: 0; right: 0; bottom: 0; height: 34px; z-index: 31; pointer-events: none;
   background:
@@ -452,16 +517,12 @@ body.natal .car::before, body.natal .wf-card::before, body.natal .lk-group::befo
               linear-gradient(#fff, #fff) 0 6px / 100% 9px no-repeat;
   border-radius: 10px; filter: drop-shadow(0 2px 3px rgba(0,20,80,.35)); }
 body.natal .car::before { left: 34px; right: 34px; }
-body.natal .top { border-bottom: 3px solid #d62839; }
+body.natal .top { border-bottom: 3px solid #d62839; --linha-topo: 3px; }
 body.natal .chip { color: #fff; background: rgba(214,40,57,.55); }
 body.natal .chip::before { background: #ffd54a; }
 body.natal .h2 b { color: #ff8a8a; }
-body.natal .nav a[aria-current="page"]::after { background: #ff4d4d; }
+body.natal .nav a[aria-current="page"] { background: rgba(214,40,57,.45); }
 body.natal .luzes i { width: 11px; height: 16px; box-shadow: 0 0 14px 4px var(--c); }
-/* ---------- 16b. Slide com uma foto só ---------- */
-.fotos-par.uma img { aspect-ratio: 1 / 1; height: min(calc(var(--slide-h) - 5rem), 42vw); }
-.fotos-par.uma .foto-1 { transform: rotate(1.5deg); }
-@media (max-width: 760px) { .fotos-par.uma img { height: min(70vw, 300px); } }
 
 /* ---------- 18. Natal especial: aurora, lua, trenó e brilho dourado ---------- */
 .nf-aurora { position: absolute; left: -30%; width: 160%; height: 46vh; border-radius: 50%; filter: blur(46px); mix-blend-mode: screen; will-change: transform; }
