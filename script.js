@@ -27,7 +27,8 @@ var CALENDARIOS = [
   { id: 'educatv@educa.campinas.sp.gov.br', cor: '#F4511E' },
   { id: 'c_8833282d48e3607c15261804938412815227f6935dfae49f8b337721a8a155f7@group.calendar.google.com', cor: '#33B679' },
   { id: 'c_12650e8c58933a7b0eeec08ee83b25fa54df1972b13fd9a66ea725870583f27a@group.calendar.google.com', cor: '#E67C73' },
-  { id: 'pt-br.brazilian#holiday@group.v.calendar.google.com', cor: '#0B8043' }
+  { id: 'pt-br.brazilian#holiday@group.v.calendar.google.com', cor: '#0B8043' },
+  { id: 'c_35de09b66e90c98a391ada57a9c895e8f0cae93b560bfc36e7615512225dd954@group.calendar.google.com', cor: '#0B8043' }
 ];
 
 var CALENDARIO_MODO = 'MONTH';
@@ -82,7 +83,7 @@ function copiarTexto(texto) {
 }
 
 /* ---------- 2. Menu e telas ---------- */
-var TELAS = ['inicio', 'materiais', 'producao', 'sistemas', 'processos', 'historico', 'galeria'];
+var TELAS = ['inicio', 'materiais', 'producao', 'sistemas', 'processos', 'curadoria', 'historico', 'galeria'];
 var views = document.querySelectorAll('.view');
 var navLinks = document.querySelectorAll('#menu a');
 var filtro = document.getElementById('lk-filtro');
