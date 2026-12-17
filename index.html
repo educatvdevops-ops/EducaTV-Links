@@ -8,18 +8,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211a">
+<link rel="stylesheet" href="style.css?v=20261217e">
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 
-<!-- ===== Topo: logo, menu e busca ===== -->
+<!-- ===== Topo: logo e busca (o botão Menu fica abaixo da linha) ===== -->
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#inicio" aria-label="EducaTV Campinas, início">
       <img class="owl" src="logo-duda.png" alt="">
     </a>
-    <nav class="nav" id="menu" aria-label="Menu principal">
+    <div class="search">
+      <label class="sr" for="lk-filtro">Buscar link</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="lk-filtro" type="search" placeholder="Buscar link (ex.: logo, OS)" autocomplete="off">
+    </div>
+  </div>
+
+  <!-- Botão Menu: fica logo abaixo da linha vermelha, à esquerda -->
+  <button type="button" class="menu-toggle" id="menu-toggle"
+          aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">
+    <span class="menu-bars"><span></span><span></span><span></span></span>
+    <span class="menu-label">Menu</span>
+  </button>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menu principal" aria-hidden="true">
+    <nav class="nav" id="menu">
       <a href="#inicio">Início</a>
       <a href="#materiais">Materiais</a>
       <a href="#producao">Produção</a>
@@ -28,13 +43,10 @@
       <a href="#historico">Histórico</a>
       <a href="#galeria">Galeria</a>
     </nav>
-    <div class="search">
-      <label class="sr" for="lk-filtro">Buscar link</label>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-      <input id="lk-filtro" type="search" placeholder="Buscar link (ex.: logo, OS)" autocomplete="off">
-    </div>
-  </div>
+  </aside>
 </header>
+
+<div class="menu-overlay" id="menu-overlay" hidden></div>
 
 <main id="conteudo">
   <p class="res" id="lk-resultado" role="status" aria-live="polite" hidden></p>
@@ -344,6 +356,6 @@
   </a>
 </div>
 
-<script src="script.js?v=20261211a"></script>
+<script src="script.js?v=20261217e"></script>
 </body>
 </html>
